@@ -1,11 +1,21 @@
 <?php
 
-$lastJoinedUsers = (require "dic/users.php")->getLastJoined();
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
 
-switch (require "dic/negotiated_format.php") {
+// Bootstrap primero: autoload, errores, etc.
+require __DIR__ . '/../bootstrap.php';
+
+// Cargar dependencias de dic/
+$lastJoinedUsers = (require __DIR__ . '/../dic/users.php')->getLastJoined();
+
+switch (require __DIR__ . '/../dic/negotiated_format.php') {
     case "text/html":
         (new Views\Layout(
-            "Twitter - Newcomers", new Views\Users\Listing($lastJoinedUsers), true
+            "Twitter - Newcomers",
+            new Views\Users\Listing($lastJoinedUsers),
+            true
         ))();
         exit;
 
@@ -15,4 +25,5 @@ switch (require "dic/negotiated_format.php") {
         exit;
 }
 
+// Si no es un formato soportado
 http_response_code(406);
